@@ -1,0 +1,17 @@
+{
+  "name": "Marginalia — My Reading Lexicon",
+  "short_name": "Marginalia",
+  "description": "洋書を読むための、自分専用の英単語帳",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f1e5",
+  "theme_color": "#f6f1e5",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

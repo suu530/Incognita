@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Marginalia — My Reading Lexicon</title>
+  <meta name="description" content="洋書を読むための、自分専用の英単語帳">
+  <meta name="theme-color" content="#f6f1e5">
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Marginalia">
+
+  <!-- Fonts (Google Fonts / 無料) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Serif+JP:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="masthead">
+    <p class="masthead-kicker">A Private Reading Lexicon</p>
+    <h1 class="masthead-title">Marginalia</h1>
+    <p class="masthead-sub">— words gathered from the books I read —</p>
+  </header>
+
+  <main>
+    <!-- ========== 1. Look up ========== -->
+    <section id="view-lookup" class="view active" aria-labelledby="h-lookup">
+      <h2 id="h-lookup" class="section-title"><span class="numeral">I.</span> Look Up</h2>
+      <p class="section-note">分からない単語を入力してください</p>
+
+      <form id="lookup-form" class="lookup-form" autocomplete="off">
+        <input id="lookup-input" type="text" inputmode="latin" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="e.g. ephemeral" aria-label="英単語">
+        <button type="submit" class="btn btn-primary">調べる</button>
+      </form>
+
+      <div id="lookup-status" class="status" role="status" aria-live="polite"></div>
+
+      <article id="lookup-result" class="entry-card hidden">
+        <div class="entry-head">
+          <h3 id="r-word" class="entry-word"></h3>
+          <div class="entry-pron">
+            <span id="r-phonetic" class="phonetic"></span>
+            <button type="button" id="r-play" class="icon-btn" aria-label="発音を聞く" title="発音を聞く">▶︎ 発音</button>
+          </div>
+        </div>
+        <p id="r-already" class="already hidden">この単語はすでに単語帳にあります。保存すると上書きされます。</p>
+
+        <div id="r-defs" class="defs"></div>
+
+        <div class="fields">
+          <label class="field">
+            <span class="field-label">日本語訳</span>
+            <input id="r-ja" type="text">
+            <span id="r-ja-alt" class="field-hint"></span>
+          </label>
+          <label class="field">
+            <span class="field-label">品詞</span>
+            <input id="r-pos" type="text" placeholder="noun, verb …">
+          </label>
+          <label class="field">
+            <span class="field-label">例文</span>
+            <textarea id="r-example" rows="2"></textarea>
+          </label>
+          <hr class="rule">
+          <label class="field">
+            <span class="field-label">本のタイトル</span>
+            <input id="r-book" type="text" list="book-list" placeholder="e.g. The Great Gatsby">
+          </label>
+          <label class="field">
+            <span class="field-label">本に出てきた英文</span>
+            <textarea id="r-sentence" rows="3" placeholder="実際に読んだ文をそのまま書き写す"></textarea>
+            <button type="button" id="r-translate-sentence" class="text-btn">この英文を日本語に訳す</button>
+            <span id="r-sentence-ja" class="field-hint"></span>
+          </label>
+          <label class="field">
+            <span class="field-label">メモ</span>
+            <textarea id="r-note" rows="2" placeholder="ページ数・気づいたことなど"></textarea>
+          </label>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="r-save" class="btn btn-primary">単語帳に保存</button>
+          <button type="button" id="r-clear" class="btn btn-ghost">クリア</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- ========== 2. Wordbook ========== -->
+    <section id="view-list" class="view" aria-labelledby="h-list">
+      <h2 id="h-list" class="section-title"><span class="numeral">II.</span> The Wordbook</h2>
+      <p class="section-note" id="list-count"></p>
+
+      <div class="filters">
+        <input id="search-input" type="search" placeholder="検索（英単語・訳・本・英文）" aria-label="検索">
+        <div class="filter-row">
+          <select id="filter-status" aria-label="状態で絞り込み">
+            <option value="all">すべて</option>
+            <option value="learning">覚えていない</option>
+            <option value="mastered">覚えた</option>
+          </select>
+          <select id="filter-book" aria-label="本で絞り込み">
+            <option value="">すべての本</option>
+          </select>
+          <select id="sort-order" aria-label="並び順">
+            <option value="new">新しい順</option>
+            <option value="old">古い順</option>
+            <option value="az">A → Z</option>
+          </select>
+        </div>
+      </div>
+
+      <ol id="word-list" class="word-list"></ol>
+      <p id="list-empty" class="empty hidden">まだ単語がありません。<br>「Look Up」から最初の一語を加えましょう。</p>
+    </section>
+
+    <!-- ========== 3. Review ========== -->
+    <section id="view-review" class="view" aria-labelledby="h-review">
+      <h2 id="h-review" class="section-title"><span class="numeral">III.</span> Review</h2>
+      <p class="section-note">カードをタップすると裏返ります</p>
+
+      <div id="review-setup" class="review-setup">
+        <div class="filter-row">
+          <select id="review-scope" aria-label="出題範囲">
+            <option value="learning">覚えていない単語</option>
+            <option value="all">すべての単語</option>
+            <option value="mastered">覚えた単語</option>
+          </select>
+          <select id="review-book" aria-label="本で絞り込み">
+            <option value="">すべての本</option>
+          </select>
+          <select id="review-dir" aria-label="出題方向">
+            <option value="en">英 → 日</option>
+            <option value="ja">日 → 英</option>
+          </select>
+        </div>
+        <button type="button" id="review-start" class="btn btn-primary">復習をはじめる</button>
+      </div>
+
+      <div id="review-area" class="hidden">
+        <p id="review-progress" class="review-progress"></p>
+        <div id="flashcard" class="flashcard" tabindex="0" role="button" aria-label="カードを裏返す">
+          <div class="flashcard-inner">
+            <div class="face front" id="card-front"></div>
+            <div class="face back" id="card-back"></div>
+          </div>
+        </div>
+        <div class="review-actions">
+          <button type="button" id="review-again" class="btn btn-ghost">まだ覚えていない</button>
+          <button type="button" id="review-got" class="btn btn-primary">覚えた</button>
+        </div>
+        <button type="button" id="review-quit" class="text-btn center">終了する</button>
+      </div>
+
+      <div id="review-done" class="review-done hidden">
+        <p class="fin">— Fin. —</p>
+        <p id="review-summary"></p>
+        <button type="button" id="review-restart" class="btn btn-primary">もう一度</button>
+      </div>
+    </section>
+
+    <!-- ========== 4. Archive (settings / backup) ========== -->
+    <section id="view-archive" class="view" aria-labelledby="h-archive">
+      <h2 id="h-archive" class="section-title"><span class="numeral">IV.</span> Archive</h2>
+      <p class="section-note">バックアップと復元</p>
+
+      <div class="archive-block">
+        <h3>CSVで書き出す</h3>
+        <p>単語帳をCSVファイルとして保存します。Excel・Numbers・Googleスプレッドシートで開けます。定期的なバックアップをおすすめします。</p>
+        <button type="button" id="export-csv" class="btn btn-primary">CSVをダウンロード</button>
+      </div>
+
+      <div class="archive-block">
+        <h3>CSVから読み込む</h3>
+        <p>このアプリで書き出したCSVを読み込みます。同じ英単語は上書き、新しい単語は追加されます。（別の端末へデータを移すときにも使えます）</p>
+        <label class="btn btn-ghost file-btn">
+          CSVファイルを選ぶ
+          <input type="file" id="import-csv" accept=".csv,text/csv">
+        </label>
+      </div>
+
+      <div class="archive-block">
+        <h3>統計</h3>
+        <p id="stats"></p>
+      </div>
+
+      <div class="archive-block danger">
+        <h3>すべて削除</h3>
+        <p>この端末に保存された単語をすべて消去します。元に戻せないので、先にCSVを書き出してください。</p>
+        <button type="button" id="wipe-all" class="btn btn-danger">すべての単語を削除</button>
+      </div>
+
+      <p class="colophon">
+        Definitions: Free Dictionary API (dictionaryapi.dev, CC BY-SA)<br>
+        Translations: MyMemory Translation API<br>
+        Data is stored only on this device.
+      </p>
+    </section>
+  </main>
+
+  <datalist id="book-list"></datalist>
+
+  <!-- Edit dialog -->
+  <dialog id="edit-dialog" class="edit-dialog">
+    <form method="dialog" id="edit-form">
+      <h3 class="dialog-title">Edit Entry</h3>
+      <div class="fields">
+        <label class="field"><span class="field-label">英単語</span><input id="e-word" type="text" required autocapitalize="none"></label>
+        <label class="field"><span class="field-label">日本語訳</span><input id="e-ja" type="text"></label>
+        <label class="field"><span class="field-label">品詞</span><input id="e-pos" type="text"></label>
+        <label class="field"><span class="field-label">発音記号</span><input id="e-phonetic" type="text"></label>
+        <label class="field"><span class="field-label">例文</span><textarea id="e-example" rows="2"></textarea></label>
+        <label class="field"><span class="field-label">本のタイトル</span><input id="e-book" type="text" list="book-list"></label>
+        <label class="field"><span class="field-label">本に出てきた英文</span><textarea id="e-sentence" rows="3"></textarea></label>
+        <label class="field"><span class="field-label">メモ</span><textarea id="e-note" rows="2"></textarea></label>
+        <label class="field">
+          <span class="field-label">状態</span>
+          <select id="e-status">
+            <option value="learning">覚えていない</option>
+            <option value="mastered">覚えた</option>
+          </select>
+        </label>
+      </div>
+      <div class="actions">
+        <button type="submit" value="save" class="btn btn-primary">保存</button>
+        <button type="submit" value="cancel" class="btn btn-ghost" formnovalidate>キャンセル</button>
+      </div>
+      <button type="button" id="e-delete" class="text-btn danger-text center">この単語を削除</button>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <nav class="tabbar" aria-label="メニュー">
+    <button type="button" class="tab active" data-view="lookup"><span class="tab-num">I</span><span class="tab-label">Look Up</span></button>
+    <button type="button" class="tab" data-view="list"><span class="tab-num">II</span><span class="tab-label">Wordbook</span></button>
+    <button type="button" class="tab" data-view="review"><span class="tab-num">III</span><span class="tab-label">Review</span></button>
+    <button type="button" class="tab" data-view="archive"><span class="tab-num">IV</span><span class="tab-label">Archive</span></button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
